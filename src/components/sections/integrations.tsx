@@ -1,25 +1,25 @@
-import { FadeIn } from "@/components/motion/fade-in";
-import { InlineDemoCTA } from "@/components/ui/cta-buttons";
-import { IntegrationGrid } from "@/components/sections/integration-grid";
-
 export function Integrations() {
   return (
-    <section className="py-20 lg:py-28">
-      <div className="container mx-auto px-4 lg:px-8">
-        <FadeIn className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-            Integrations
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Connect seamlessly with the tools you already use.
-          </p>
-        </FadeIn>
-
-        <IntegrationGrid />
-
-        <FadeIn className="mt-12 text-center">
-          <InlineDemoCTA />
-        </FadeIn>
+    <section className="wrap block-space grid gap-9 border-b lg:grid-cols-2">
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">
+          Will it work with my software?
+        </h2>
+        <p className="lead">
+          Bring your CRM and calendar to the demo. Check whether your plan
+          offers a direct connection, needs custom automation or requires a
+          manual callback. Only rely on a connection after testing it.
+        </p>
+      </div>
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">
+          What happens to caller information?
+        </h2>
+        <p className="lead">
+          Decide which fields are necessary, who can access them and where to
+          send them. Confirm storage, deletion and any recording consent
+          requirements before sharing caller data.
+        </p>
       </div>
     </section>
   );

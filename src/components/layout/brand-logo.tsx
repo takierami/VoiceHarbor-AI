@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const sizeConfig = {
   sm: { display: 40, className: "size-10" },
-  lg: { display: 64, className: "size-16" },
+  lg: { display: 50, className: "size-10 sm:size-[50px]" },
 } as const;
 
 type BrandLogoProps = {
@@ -18,17 +18,16 @@ export function BrandLogo({ size = "sm", className }: BrandLogoProps) {
   return (
     <Image
       src={brand.logoSrc}
-      alt={brand.name}
+      alt=""
       width={380}
       height={380}
-      quality={100}
       sizes={`${display}px`}
       className={cn(
         sizeClassName,
         "shrink-0 rounded-full object-cover",
-        className
+        className,
       )}
-      priority={size === "lg"}
+      preload={size === "lg"}
     />
   );
 }

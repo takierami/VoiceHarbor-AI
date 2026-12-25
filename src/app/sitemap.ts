@@ -1,13 +1,12 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/seo";
-
+import { brand } from "@/lib/brand";
+import { sectors } from "@/lib/industries";
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/contact", "/pricing"];
-
-  return routes.map((route) => ({
-    url: `${siteConfig.url}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1 : 0.8,
-  }));
+  return [
+    "/",
+    "/contact",
+    "/pricing",
+    "/industries",
+    ...sectors.map((s) => `/industries/${s.slug}`),
+  ].map((path) => ({ url: brand.url + path }));
 }

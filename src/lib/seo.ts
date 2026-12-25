@@ -3,8 +3,7 @@ import { brand } from "./brand";
 
 export const siteConfig = {
   name: brand.name,
-  description:
-    "Every Call Finds a Harbor. Your business's 24/7 front desk—answers every call, books appointments, captures leads, and routes urgent requests. Never miss another customer again.",
+  description: brand.heroBody,
   url: brand.url,
   ogImage: "/og-image.png",
   email: brand.email,
@@ -35,9 +34,18 @@ export function constructMetadata({
       url,
       siteName: siteConfig.name,
       type: "website",
+      images: [
+        {
+          url: siteConfig.ogImage,
+          width: 1200,
+          height: 630,
+          alt: brand.name + " — " + brand.tagline,
+        },
+      ],
       locale: "en_US",
     },
     twitter: {
+      images: [siteConfig.ogImage],
       card: "summary_large_image",
       title: pageTitle,
       description,
