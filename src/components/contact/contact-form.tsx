@@ -18,9 +18,9 @@ export function ContactForm() {
     });
     return () => cancelAnimationFrame(frame);
   }, [quote]);
-  const [status, setStatus] = useState<"idle" | "pending" | "sent" | "error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "idle" | "pending" | "sent" | "error" | "manual"
+  >("idle");
   const pending = status === "pending";
   const subject = quote
     ? "VoiceHarbor quote request"
@@ -34,6 +34,7 @@ export function ContactForm() {
       [...data.entries()].map(([key, v]) => [key, String(v).trim()]),
     );
     if (!accessKey) {
+      setStatus("manual");
       const body = Object.entries({ ...fields, ...attribution() })
         .map(([key, val]) => `${key}: ${val}`)
         .join("\n");
@@ -79,7 +80,15 @@ export function ContactForm() {
       </p>
       {status === "sent" ? (
         <p role="status" className="rounded-xl bg-blue-50 p-6">
-          Thank you. Your inquiry was submitted.
+          <strong className="block mb-2">
+            {quote ? "Quote request sent." : "Message sent."}
+          </strong>
+          Thank you for contacting VoiceHarbor AI. To reserve a demo time, use
+          the{" "}
+          <a className="textlink" href="#book-demo">
+            booking calendar
+          </a>
+          .
         </p>
       ) : (
         <form
@@ -174,18 +183,12 @@ export function ContactForm() {
           <p className="my-4 text-sm leading-relaxed text-slate-600">
             {accessKey
               ? "Submissions go through Web3Forms."
-              : "This opens your email app. Send the draft there to finish."}{" "}
+              : "Direct submission is unavailable. Finish sending in your email app."}{" "}
             Please omit sensitive information.{" "}
             <Link className="textlink" href="/privacy">
               Privacy
             </Link>
           </p>
-          {status === "error" && (
-            <p className="mb-4 text-red-800" role="alert">
-              Submission not confirmed. Your details are still here. Retry or
-              email us directly.
-            </p>
-          )}
           <Button
             disabled={pending}
             type="submit"
@@ -195,11 +198,25 @@ export function ContactForm() {
             {pending
               ? "Sending…"
               : !accessKey
-                ? "Open email draft"
+                ? "Continue to Email"
                 : quote
-                  ? "Send quote request"
-                  : "Send inquiry"}
+                  ? "Send Quote Request"
+                  : "Send Message"}
           </Button>
+          {(status === "error" || status === "manual") && (
+            <p
+              className="mt-4 rounded-lg bg-blue-50 p-4 text-sm leading-6 text-navy"
+              role="alert"
+            >
+              {status === "manual"
+                ? "Nothing was sent by the website. Press Send in your email app. If it didn’t open, send your message directly to "
+                : "We couldn’t confirm your submission. Your details are still here. Retry or email "}
+              <a className="textlink break-all" href={`mailto:${brand.email}`}>
+                {brand.email}
+              </a>
+              .
+            </p>
+          )}
         </form>
       )}
     </section>
