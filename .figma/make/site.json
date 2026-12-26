@@ -1,0 +1,10 @@
+{
+  "description": "Serves the selected app at its root URL so users can access its existing pages and assets, with a live preview to verify the experience.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,238 +1,224 @@
 "use client";
-
-import { useState } from "react";
-import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { brand } from "@/lib/brand";
+import { sectors } from "@/lib/industries";
+import { track, attribution } from "@/lib/events";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { industries } from "@/lib/brand";
-
-const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
-
+const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
 export function ContactForm() {
-  const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [industry, setIndustry] = useState("");
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+  const quote = useSearchParams().get("intent") === "quote";
+  // Cross-route navigation can resolve the fragment before Suspense reveals the form.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (id !== "inquiry" && id !== "book-demo") return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [quote]);
+  const [status, setStatus] = useState<
+    "idle" | "pending" | "sent" | "error" | "manual"
+  >("idle");
+  const pending = status === "pending";
+  const subject = quote
+    ? "VoiceHarbor quote request"
+    : "VoiceHarbor business inquiry";
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget);
+    if (data.has("botcheck")) return;
+    const fields = Object.fromEntries(
+      [...data.entries()].map(([key, v]) => [key, String(v).trim()]),
+    );
     if (!accessKey) {
-      setError("Form is not configured. Please try again later.");
+      setStatus("manual");
+      const body = Object.entries({ ...fields, ...attribution() })
+        .map(([key, val]) => `${key}: ${val}`)
+        .join("\n");
+      window.location.href = `mailto:${brand.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       return;
     }
-
-    if (!industry) {
-      setError("Please select your industry.");
-      return;
-    }
-
-    setLoading(true);
-
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-
-    const payload = {
-      access_key: accessKey,
-      subject: "New VoiceHarbor Contact Inquiry",
-      name: String(formData.get("name") ?? ""),
-      email: String(formData.get("email") ?? ""),
-      message: String(formData.get("message") ?? ""),
-      company: String(formData.get("company") ?? ""),
-      phone: String(formData.get("phone") ?? ""),
-      industry,
-      botcheck: String(formData.get("botcheck") ?? ""),
-    };
-
+    setStatus("pending");
     try {
-      const response = await fetch(WEB3FORMS_ENDPOINT, {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          ...fields,
+          ...attribution(),
+          subject,
+          access_key: accessKey,
+          botcheck: "",
+        }),
       });
-
-      const data = (await response.json()) as {
-        success?: boolean;
-        message?: string;
-      };
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Something went wrong. Please try again."
-        );
-      }
-
-      setSubmitted(true);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again."
-      );
-    } finally {
-      setLoading(false);
+      if (!response.ok || (await response.json()).success !== true)
+        throw new Error("Submission failed");
+      setStatus("sent");
+      track("inquiry_sent");
+    } catch {
+      setStatus("error");
     }
   }
-
-  if (submitted) {
-    return (
-      <Card className="border-border/60 shadow-soft">
-        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-          <CheckCircle2 className="size-16 text-green-500" />
-          <h3 className="mt-4 text-xl font-semibold text-navy">
-            Message Sent!
-          </h3>
-          <p className="mt-2 max-w-sm text-muted-foreground">
-            Thank you for reaching out. Our team will get back to you within one
-            business day.
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
-    <Card className="border-border/60 shadow-soft">
-      <CardHeader>
-        <CardTitle className="text-navy">Send Us a Message</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-5">
+    <section id="inquiry" className="min-w-0">
+      <h2 className="text-2xl font-semibold">
+        {quote ? "Request a quote" : "Send an inquiry"}
+      </h2>
+      <p className="mt-3 mb-5 text-slate-600">
+        Email us at{" "}
+        <a className="textlink break-all" href={`mailto:${brand.email}`}>
+          {brand.email}
+        </a>
+        .
+      </p>
+      {status === "sent" ? (
+        <p role="status" className="rounded-xl bg-blue-50 p-6">
+          <strong className="block mb-2">
+            {quote ? "Quote request sent." : "Message sent."}
+          </strong>
+          Thank you for contacting VoiceHarbor AI. To reserve a demo time, use
+          the{" "}
+          <a className="textlink" href="#book-demo">
+            booking calendar
+          </a>
+          .
+        </p>
+      ) : (
+        <form
+          onSubmit={submit}
+          method="post"
+          className="rounded-xl border p-4 sm:p-7"
+        >
           <input
             type="checkbox"
+            hidden
             name="botcheck"
-            className="hidden"
             tabIndex={-1}
             autoComplete="off"
-            aria-hidden="true"
           />
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                name="name"
-                placeholder="John Smith"
-                className="h-10"
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="company">Company</Label>
-              <Input
-                id="company"
-                name="company"
-                placeholder="Acme Inc."
-                className="h-10"
-                required
-                disabled={loading}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="john@company.com"
-                className="h-10"
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                placeholder="(555) 123-4567"
-                className="h-10"
-                required
-                disabled={loading}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="industry">Industry</Label>
-            <Select
-              value={industry}
-              onValueChange={(v) => setIndustry(v ?? "")}
-            >
-              <SelectTrigger id="industry" className="w-full data-[size=default]:h-10">
-                <SelectValue placeholder="Select your industry" />
-              </SelectTrigger>
-              <SelectContent>
-                {industries.map((ind) => (
-                  <SelectItem key={ind} value={ind}>
-                    {ind}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <input type="hidden" name="industry" value={industry} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="message">Message</Label>
-            <Textarea
-              id="message"
-              name="message"
-              placeholder="Tell us about your business and call volume..."
-              rows={5}
-              required
-              disabled={loading}
-            />
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <Button
-            type="submit"
-            size="lg"
-            className="h-11 w-full bg-electric font-semibold text-white hover:bg-electric/90"
-            disabled={loading}
+          <fieldset
+            disabled={pending}
+            className="grid min-w-0 gap-5 text-sm font-medium sm:grid-cols-2"
           >
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 size-4 animate-spin" />
-                Sending...
-              </>
-            ) : (
-              "Send Message"
-            )}
+            {(["name", "company", "email", "phone"] as const).map((field) => (
+              <label key={field} className="min-w-0">
+                {
+                  {
+                    name: "Name",
+                    company: "Company",
+                    email: "Business email",
+                    phone: "Phone (optional)",
+                  }[field]
+                }
+                <input
+                  name={field}
+                  className="field mt-2"
+                  type={
+                    field === "email"
+                      ? "email"
+                      : field === "phone"
+                        ? "tel"
+                        : "text"
+                  }
+                  autoComplete={
+                    {
+                      name: "name",
+                      company: "organization",
+                      email: "email",
+                      phone: "tel",
+                    }[field]
+                  }
+                  required={field !== "phone"}
+                  maxLength={field === "phone" ? 32 : 125}
+                  pattern={
+                    field === "phone"
+                      ? "(?=.*[0-9])[0-9 +.\\(\\)\\-]{7,32}"
+                      : field === "email"
+                        ? undefined
+                        : ".*\\S.*"
+                  }
+                  title={
+                    field === "phone"
+                      ? "Use 7 to 32 characters, including your area code"
+                      : undefined
+                  }
+                />
+              </label>
+            ))}
+            <label className="sm:col-span-2">
+              Industry
+              <select
+                name="industry"
+                className="field mt-2"
+                defaultValue=""
+                required
+              >
+                <option value="" disabled>
+                  Choose your industry
+                </option>
+                {sectors.map((s) => (
+                  <option key={s.slug}>{s.name}</option>
+                ))}
+                <option>Other</option>
+              </select>
+            </label>
+            <label className="sm:col-span-2">
+              Message (optional)
+              <textarea
+                name="message"
+                maxLength={800}
+                className="field mt-2"
+                rows={4}
+                placeholder="What calls do you miss? Include monthly volume if known."
+              />
+            </label>
+          </fieldset>
+          <p className="my-4 text-sm leading-relaxed text-slate-600">
+            {accessKey
+              ? "Submissions go through Web3Forms."
+              : "Direct submission is unavailable. Finish sending in your email app."}{" "}
+            Please omit sensitive information.{" "}
+            <Link className="textlink" href="/privacy">
+              Privacy
+            </Link>
+          </p>
+          <Button
+            disabled={pending}
+            type="submit"
+            className="min-h-12 w-full hover:bg-blue-700"
+            aria-live="polite"
+          >
+            {pending
+              ? "Sending…"
+              : !accessKey
+                ? "Continue to Email"
+                : quote
+                  ? "Send Quote Request"
+                  : "Send Message"}
           </Button>
+          {(status === "error" || status === "manual") && (
+            <p
+              className="mt-4 rounded-lg bg-blue-50 p-4 text-sm leading-6 text-navy"
+              role="alert"
+            >
+              {status === "manual"
+                ? "Nothing was sent by the website. Press Send in your email app. If it didn’t open, send your message directly to "
+                : "We couldn’t confirm your submission. Your details are still here. Retry or email "}
+              <a className="textlink break-all" href={`mailto:${brand.email}`}>
+                {brand.email}
+              </a>
+              .
+            </p>
+          )}
         </form>
-      </CardContent>
-    </Card>
+      )}
+    </section>
   );
 }

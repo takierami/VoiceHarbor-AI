@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type StaggerChildrenProps = {
@@ -16,7 +16,7 @@ export function StaggerChildren({
 }: StaggerChildrenProps) {
   return (
     <motion.div
-      initial="hidden"
+      initial={useReducedMotion() ? false : "hidden"}
       whileInView="visible"
       viewport={{ once: true, margin: "-60px" }}
       variants={{

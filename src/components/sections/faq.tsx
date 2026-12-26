@@ -1,77 +1,92 @@
-import { FadeIn } from "@/components/motion/fade-in";
-import { InlineDemoCTA } from "@/components/ui/cta-buttons";
 import {
   Accordion,
-  AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  AccordionContent,
 } from "@/components/ui/accordion";
-
-const faqs = [
-  {
-    question: "How human-like is the AI?",
-    answer:
-      "VoiceHarbor uses advanced voice AI with natural speech patterns, appropriate pauses, and contextual understanding. Most callers don't realize they're speaking with AI — they simply get fast, helpful service.",
-  },
-  {
-    question: "Can the AI transfer urgent calls?",
-    answer:
-      "Yes. You define escalation rules for emergencies, VIP clients, or specific keywords. The AI can warm-transfer calls to your team with full context so no information is lost.",
-  },
-  {
-    question: "Can it book appointments?",
-    answer:
-      "Absolutely. VoiceHarbor integrates with Google Calendar, Calendly, and most practice management systems to book appointments in real time during the call.",
-  },
-  {
-    question: "Is setup difficult?",
-    answer:
-      "Not at all. Our team handles configuration, call flow design, and integration setup. Most businesses are live within days, not weeks.",
-  },
-  {
-    question: "Does it integrate with my CRM?",
-    answer:
-      "VoiceHarbor connects with HubSpot, Salesforce, GoHighLevel, and more via native integrations and Zapier. Every call log, lead, and note syncs automatically.",
-  },
-  {
-    question: "Is multilingual support available?",
-    answer:
-      "Yes. VoiceHarbor supports multiple languages so you can serve diverse customer bases without hiring additional staff.",
-  },
+const questionsDefault = [
+  [
+    "What if the receptionist doesn’t know the answer?",
+    "Set a fallback: ask for a callback number or try a staff transfer. Test unfamiliar questions so callers are not given guesses.",
+  ],
+  [
+    "Can I keep my business phone number?",
+    "Often forwarding is an option. Your carrier or phone administrator needs to confirm how calls can be redirected and what fees apply.",
+  ],
+  [
+    "Can it answer only after hours or when we’re busy?",
+    "Ask your phone provider about scheduled, busy or no-answer forwarding. Those options determine which calls can reach the receptionist.",
+  ],
+  [
+    "Can I customize how it answers?",
+    "Bring examples of your preferred greeting, AI disclosure, tone and phrases to avoid. Review the script during setup.",
+  ],
+  [
+    "Can it transfer urgent calls?",
+    "A transfer requires compatible phone routing and an available person. Define a backup if nobody answers. This is not emergency dispatch.",
+  ],
+  [
+    "Can I set different escalation rules?",
+    "Specify which topics, locations or times should trigger a handoff and who should be contacted in each case. Test those paths before launch.",
+  ],
+  [
+    "Can it book or reschedule appointments?",
+    "That depends on calendar access and your scheduling and verification rules. Without a confirmed connection, collect preferences for staff to review instead.",
+  ],
+  [
+    "Does it work with my existing software?",
+    "Compatibility depends on your tools, plan and permissions. Ask for a walkthrough of the exact workflow before committing.",
+  ],
+  [
+    "What languages can callers use?",
+    "Voice and language options depend on the selected provider. Request a sample in each required language before approving a setup.",
+  ],
+  [
+    "How is customer information handled?",
+    "The agreed workflow should identify what is collected, its destination, provider access and retention. Avoid sensitive information until those requirements have been reviewed.",
+  ],
+  [
+    "Can we monitor and review calls?",
+    "Ask which call logs or summaries the proposed setup supports. Recording or transcription requires separate privacy and consent review.",
+  ],
+  [
+    "What happens during a service interruption?",
+    "Discuss carrier-level fallback to a staffed number or voicemail. Availability depends on the carrier and the failure, so test a backup route.",
+  ],
+  [
+    "How is pricing determined?",
+    "Request a quote based on call volume, locations, routing, integrations and support. Confirm setup and recurring costs separately.",
+  ],
+  [
+    "What does onboarding involve?",
+    "Share your business rules, review the proposed script and connections, then test example calls and approve the activation plan. Timing depends on complexity.",
+  ],
 ];
-
-export function FAQ() {
+export function FAQ({
+  title = "Frequently asked questions",
+  questions = questionsDefault,
+}: {
+  title?: string;
+  questions?: string[][];
+}) {
   return (
-    <section id="faq" className="scroll-mt-24 py-20 lg:py-28">
-      <div className="container mx-auto px-4 lg:px-8">
-        <FadeIn className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-            Frequently Asked Questions
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Everything you need to know about your 24/7 front desk.
-          </p>
-        </FadeIn>
-
-        <FadeIn className="mx-auto mt-12 max-w-3xl">
-          <Accordion className="w-full">
-            {faqs.map((faq, index) => (
-              <AccordionItem key={faq.question} value={`item-${index}`}>
-                <AccordionTrigger className="text-left text-base font-medium text-navy">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </FadeIn>
-
-        <FadeIn className="mt-10 text-center">
-          <InlineDemoCTA />
-        </FadeIn>
-      </div>
+    <section
+      id="faq"
+      className="wrap block-space grid items-start gap-8 lg:grid-cols-[1fr_1.65fr]"
+    >
+      <h2 className="title">{title}</h2>
+      <Accordion>
+        {questions.map(([q, a]) => (
+          <AccordionItem key={q} value={q}>
+            <AccordionTrigger className="gap-3 py-5 text-base font-semibold">
+              {q}
+            </AccordionTrigger>
+            <AccordionContent className="pb-5 text-base leading-relaxed text-slate-600">
+              {a}
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </section>
   );
 }

@@ -1,60 +1,100 @@
-import { FadeIn } from "@/components/motion/fade-in";
-import { StaggerChildren, StaggerItem } from "@/components/motion/stagger-children";
-import { InlineDemoCTA } from "@/components/ui/cta-buttons";
 import {
-  Thermometer,
+  Fan,
+  BriefcaseBusiness,
   HeartPulse,
-  Smile,
-  Scale,
-  Home,
-  UtensilsCrossed,
-  Car,
-  Hammer,
+  House,
+  Utensils,
+  CarFront,
+  Wrench,
   Building2,
+  ArrowUpRight,
+  Smile,
 } from "lucide-react";
-
-const industryItems = [
-  { name: "HVAC", icon: Thermometer },
-  { name: "Healthcare", icon: HeartPulse },
-  { name: "Dental", icon: Smile },
-  { name: "Legal", icon: Scale },
-  { name: "Real Estate", icon: Home },
-  { name: "Restaurants", icon: UtensilsCrossed },
-  { name: "Automotive", icon: Car },
-  { name: "Home Services", icon: Hammer },
-  { name: "Property Management", icon: Building2 },
-] as const;
-
-export function Industries() {
+import Link from "next/link";
+import { sectors } from "@/lib/industries";
+const icons: Record<string, typeof House> = {
+  hvac: Fan,
+  dental: Smile,
+  healthcare: HeartPulse,
+  legal: BriefcaseBusiness,
+  "real-estate": House,
+  restaurants: Utensils,
+  automotive: CarFront,
+  "home-services": Wrench,
+  "property-management": Building2,
+};
+export function Industries({ directory = false }: { directory?: boolean }) {
   return (
-    <section id="industries" className="scroll-mt-24 bg-muted/40 py-20 lg:py-28">
-      <div className="container mx-auto px-4 lg:px-8">
-        <FadeIn className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-            Built for service businesses.
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            For any business where every inbound call is an opportunity—and
-            missing one costs you revenue.
+    <section
+      id="industries"
+      className={
+        directory ? "wrap block-space" : "border-b border-slate-200 py-10"
+      }
+    >
+      {directory ? (
+        <>
+          <h1 className="title">AI receptionists by industry</h1>
+          <p className="lead">
+            Explore a sample call and the decisions your team controls.
           </p>
-        </FadeIn>
-
-        <StaggerChildren className="mx-auto mt-16 flex max-w-4xl flex-wrap items-center justify-center gap-4">
-          {industryItems.map(({ name, icon: Icon }) => (
-            <StaggerItem key={name}>
-              <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-white px-5 py-3.5 shadow-soft transition-all hover:-translate-y-0.5 hover:border-electric/40 hover:shadow-md">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-navy text-white">
-                  <Icon className="size-5" aria-hidden="true" />
-                </div>
-                <span className="font-semibold text-navy">{name}</span>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerChildren>
-
-        <FadeIn className="mt-12 text-center">
-          <InlineDemoCTA />
-        </FadeIn>
+        </>
+      ) : (
+        <h2 className="mb-7 text-center text-xs font-semibold uppercase tracking-[.16em] text-slate-500">
+          Built for service businesses
+        </h2>
+      )}
+      <div
+        className={
+          directory
+            ? "mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+            : "wrap grid grid-cols-2 gap-y-6 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-between"
+        }
+      >
+        {sectors
+          .filter(
+            (item) =>
+              directory ||
+              [
+                "hvac",
+                "dental",
+                "legal",
+                "real-estate",
+                "restaurants",
+                "home-services",
+              ].includes(item.slug),
+          )
+          .map((item) => {
+            const Icon = icons[item.slug] || BriefcaseBusiness;
+            return (
+              <Link
+                key={item.slug}
+                href={`/industries/${item.slug}`}
+                className={
+                  directory
+                    ? "rounded-2xl border p-6 hover:border-electric hover:shadow-soft"
+                    : "flex flex-col items-center justify-center gap-2 text-sm font-semibold tracking-tight text-slate-600 hover:text-electric sm:flex-row sm:text-base xl:gap-3 xl:text-lg"
+                }
+              >
+                {directory ? (
+                  <>
+                    <h2 className="flex items-center gap-3 text-xl font-semibold">
+                      <Icon className="text-electric" />
+                      {item.name}
+                      <ArrowUpRight className="ml-auto" size={18} />
+                    </h2>
+                    <p className="mt-4 leading-7 text-slate-600">
+                      {item.scenario}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <Icon size={29} strokeWidth={1.75} />
+                    {item.name}
+                  </>
+                )}
+              </Link>
+            );
+          })}
       </div>
     </section>
   );

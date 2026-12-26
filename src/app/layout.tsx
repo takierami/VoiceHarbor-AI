@@ -1,33 +1,39 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { constructMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
+import { Attribution } from "@/components/attribution";
 import "./globals.css";
 
-const geistSans = Geist({
+const geist = localFont({
+  src: "./fonts/geist-latin.woff2",
+  weight: "100 900",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  display: "swap",
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata = constructMetadata();
-
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-sans">
+    <html lang="en" className={`${geist.variable} antialiased`}>
+      <body className="flex min-h-screen flex-col bg-white font-sans">
+        <a
+          href="#main"
+          className="fixed -top-20 left-4 z-[100] bg-white p-3 focus:top-2"
+        >
+          Skip to content
+        </a>
         <JsonLd />
-        {children}
+        <Attribution />
+        <Navbar />
+        <main id="main" tabIndex={-1} className="flex-1">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

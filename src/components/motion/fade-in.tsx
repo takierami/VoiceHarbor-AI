@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
+import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type FadeInProps = HTMLMotionProps<"div"> & {
@@ -15,11 +15,12 @@ export function FadeIn({
   direction = "up",
   ...props
 }: FadeInProps) {
+  const reduced = useReducedMotion();
   const offset = direction === "up" ? 24 : direction === "down" ? -24 : 0;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: offset }}
+      initial={reduced ? false : { opacity: 0, y: offset }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}

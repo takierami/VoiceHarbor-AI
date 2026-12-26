@@ -3,7 +3,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ContactLoading() {
   return (
-    <div className="container mx-auto px-4 py-16 lg:px-8">
+    <div
+      role="status"
+      aria-label="Loading contact options"
+      className="wrap block-space"
+    >
       <div className="grid gap-10 lg:grid-cols-2">
         <Card>
           <CardHeader>
